@@ -1,0 +1,349 @@
+{
+  "info": {
+    "name": "Orbit C2C Recruitment API",
+    "description": "Start the backend, import Orbit Local, then Register or Login. Tokens and created IDs are saved automatically. Gmail send and reply sync require CLIENT_ID, CLIENT_SECRET, REFRESH_TOKEN, and EMAIL_USER in backend/.env.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "candidateId", "value": "" },
+    { "key": "jobId", "value": "" },
+    { "key": "recruiterId", "value": "" },
+    { "key": "resumeId", "value": "" },
+    { "key": "emailHistoryId", "value": "" },
+    { "key": "followUpId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Alex Morgan\",\n  \"email\": \"alex@example.com\",\n  \"password\": \"ChangeMe123!\"\n}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "if (pm.response.code === 201) {",
+              "  const json = pm.response.json();",
+              "  pm.collectionVariables.set('token', json.data.token);",
+              "  pm.environment.set('token', json.data.token);",
+              "}"
+            ] } }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"alex@example.com\",\n  \"password\": \"ChangeMe123!\"\n}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "if (pm.response.code === 200) {",
+              "  const json = pm.response.json();",
+              "  pm.collectionVariables.set('token', json.data.token);",
+              "  pm.environment.set('token', json.data.token);",
+              "}"
+            ] } }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Candidates",
+      "item": [
+        {
+          "name": "List Candidates",
+          "request": { "method": "GET", "url": "{{baseUrl}}/candidates?page=1&limit=50&search=" }
+        },
+        {
+          "name": "Create Candidate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/candidates",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Jordan Lee\",\n  \"email\": \"jordan@example.com\",\n  \"phone\": \"+1-555-0100\",\n  \"skills\": [\"React\", \"TypeScript\", \"Node.js\"],\n  \"experience\": 6,\n  \"location\": \"Austin, TX\",\n  \"targetRoles\": [\"Senior React Developer\"],\n  \"availability\": \"Available\",\n  \"workAuthorization\": \"US Work Authorized\"\n}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "if (pm.response.code === 201) {",
+              "  const id = pm.response.json().data._id;",
+              "  pm.collectionVariables.set('candidateId', id);",
+              "  pm.environment.set('candidateId', id);",
+              "}"
+            ] } }
+          ]
+        },
+        {
+          "name": "Get Candidate",
+          "request": { "method": "GET", "url": "{{baseUrl}}/candidates/{{candidateId}}" }
+        },
+        {
+          "name": "Update Candidate",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/candidates/{{candidateId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"availability\": \"In process\",\n  \"location\": \"Remote\"\n}" }
+          }
+        },
+        {
+          "name": "Delete Candidate",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/candidates/{{candidateId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Jobs",
+      "item": [
+        { "name": "List Jobs", "request": { "method": "GET", "url": "{{baseUrl}}/jobs" } },
+        { "name": "Filter C2C React Jobs", "request": { "method": "GET", "url": "{{baseUrl}}/jobs?location=Austin&c2c=true&skill=React&jobType=C2C" } },
+        {
+          "name": "Create Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/jobs",
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Senior React Developer\",\n  \"company\": \"Northstar Labs\",\n  \"description\": \"Build React applications using TypeScript and Node.js. Require 5+ years experience.\",\n  \"location\": \"Austin, TX\",\n  \"jobType\": \"C2C\",\n  \"c2cStatus\": true,\n  \"requiredSkills\": [\"React\", \"TypeScript\", \"Node.js\"]\n}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "if (pm.response.code === 201) {",
+              "  const id = pm.response.json().data._id;",
+              "  pm.collectionVariables.set('jobId', id);",
+              "  pm.environment.set('jobId', id);",
+              "}"
+            ] } }
+          ]
+        },
+        {
+          "name": "Candidate-Job Matching",
+          "item": [
+            { "name": "Match Candidate Against All Jobs", "request": { "method": "GET", "url": "{{baseUrl}}/matching/candidates/{{candidateId}}/jobs" } },
+            { "name": "Match All Candidates Against Job", "request": { "method": "GET", "url": "{{baseUrl}}/matching/jobs/{{jobId}}/candidates" } },
+            { "name": "Match One Candidate and Job", "request": { "method": "GET", "url": "{{baseUrl}}/matching/candidates/{{candidateId}}/jobs/{{jobId}}" } }
+          ]
+        },
+        { "name": "Get Job", "request": { "method": "GET", "url": "{{baseUrl}}/jobs/{{jobId}}" } },
+        { "name": "Update Job", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/jobs/{{jobId}}", "body": { "mode": "raw", "raw": "{ \"location\": \"Remote\" }" } } },
+        { "name": "Delete Job", "request": { "method": "DELETE", "url": "{{baseUrl}}/jobs/{{jobId}}" } }
+      ]
+    },
+    {
+      "name": "Recruiters",
+      "item": [
+        { "name": "List Recruiters", "request": { "method": "GET", "url": "{{baseUrl}}/recruiters" } },
+        {
+          "name": "Create Recruiter",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/recruiters",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sarah Chen\",\n  \"email\": \"sarah.chen@northstar.io\",\n  \"company\": \"Northstar Labs\",\n  \"linkedinUrl\": \"https://www.linkedin.com/in/example\",\n  \"jobId\": \"{{jobId}}\",\n  \"candidateId\": \"{{candidateId}}\",\n  \"contactStatus\": \"New\"\n}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "if (pm.response.code === 201) {",
+              "  const id = pm.response.json().data._id;",
+              "  pm.collectionVariables.set('recruiterId', id);",
+              "  pm.environment.set('recruiterId', id);",
+              "}"
+            ] } }
+          ]
+        },
+        { "name": "Get Recruiter", "request": { "method": "GET", "url": "{{baseUrl}}/recruiters/{{recruiterId}}" } },
+        { "name": "Update Recruiter", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/recruiters/{{recruiterId}}", "body": { "mode": "raw", "raw": "{ \"contactStatus\": \"Contacted\" }" } } },
+        { "name": "Delete Recruiter", "request": { "method": "DELETE", "url": "{{baseUrl}}/recruiters/{{recruiterId}}" } }
+      ]
+    },
+    {
+      "name": "AI",
+      "item": [
+        {
+          "name": "Analyze Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/ai/analyze",
+            "body": { "mode": "raw", "raw": "{\n  \"jobDescription\": \"We need a Senior React Developer with 5+ years of TypeScript, React, Node.js and AWS experience.\",\n  \"candidateSkills\": [\"React\", \"TypeScript\", \"Node.js\"]\n}" }
+          }
+        },
+        {
+          "name": "Generate Personalized Outreach",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/ai/personalize",
+            "body": { "mode": "raw", "raw": "{\n  \"candidateName\": \"Jordan Lee\",\n  \"recruiterName\": \"Sarah Chen\",\n  \"jobTitle\": \"Senior React Developer\",\n  \"jobDescription\": \"React, TypeScript and Node.js role in Austin or remote.\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resume",
+      "item": [
+        {
+          "name": "Upload Resume",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/resume/upload",
+            "body": { "mode": "formdata", "formdata": [
+              { "key": "candidateId", "value": "{{candidateId}}", "type": "text" },
+              { "key": "resume", "type": "file", "src": [] }
+            ] }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "if (pm.response.code === 201) {",
+              "  const id = pm.response.json().data.id;",
+              "  pm.collectionVariables.set('resumeId', id);",
+              "  pm.environment.set('resumeId', id);",
+              "}"
+            ] } }
+          ]
+        },
+        {
+          "name": "Customize Resume",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/resume/customize",
+            "body": { "mode": "raw", "raw": "{\n  \"resumeId\": \"{{resumeId}}\",\n  \"jobDescription\": \"Senior React Developer role requiring React, TypeScript, Node.js and AWS.\"\n}" }
+          }
+        },
+        {
+          "name": "Generate Customized PDF",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/resume/generate",
+            "body": { "mode": "raw", "raw": "{ \"resumeId\": \"{{resumeId}}\" }" }
+          }
+        },
+        { "name": "Download Original Resume", "request": { "method": "GET", "url": "{{baseUrl}}/resume/original/{{resumeId}}" } },
+        { "name": "Download Customized Resume", "request": { "method": "GET", "url": "{{baseUrl}}/resume/download/{{resumeId}}" } }
+      ]
+    },
+    {
+      "name": "Emails",
+      "item": [
+        {
+          "name": "Preview Email",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/emails/preview",
+            "body": { "mode": "raw", "raw": "{\n  \"recipient\": \"sarah.chen@northstar.io\",\n  \"subject\": \"Jordan Lee | Senior React Developer\",\n  \"message\": \"Hi Sarah, I wanted to share Jordan's React and TypeScript experience for the Senior React Developer role.\"\n}" }
+          }
+        },
+        {
+          "name": "Send Approved Email",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/emails/send",
+            "body": { "mode": "raw", "raw": "{\n  \"recipient\": \"sarah.chen@northstar.io\",\n  \"subject\": \"Jordan Lee | Senior React Developer\",\n  \"message\": \"Hi Sarah, I wanted to share Jordan's React and TypeScript experience for the Senior React Developer role.\",\n  \"candidateId\": \"{{candidateId}}\",\n  \"recruiterId\": \"{{recruiterId}}\",\n  \"approved\": true\n}" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "if (pm.response.code === 201) {",
+              "  const id = pm.response.json().data._id;",
+              "  pm.collectionVariables.set('emailHistoryId', id);",
+              "  pm.environment.set('emailHistoryId', id);",
+              "}"
+            ] } }
+          ]
+        },
+        { "name": "Email History", "request": { "method": "GET", "url": "{{baseUrl}}/emails/history" } },
+        { "name": "Gmail OAuth URL", "request": { "method": "GET", "url": "{{baseUrl}}/emails/gmail/auth-url" } },
+        { "name": "Sync Gmail Replies", "request": { "method": "POST", "url": "{{baseUrl}}/emails/gmail/sync" } }
+      ]
+    },
+    {
+      "name": "Follow-ups",
+      "item": [
+        { "name": "List Follow-ups", "request": { "method": "GET", "url": "{{baseUrl}}/followups" } },
+        {
+          "name": "Schedule Follow-up",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/followups/schedule",
+            "body": { "mode": "raw", "raw": "{ \"emailHistoryId\": \"{{emailHistoryId}}\" }" }
+          },
+          "event": [
+            { "listen": "test", "script": { "exec": [
+              "if (pm.response.code === 201) {",
+              "  const id = pm.response.json().data._id;",
+              "  pm.collectionVariables.set('followUpId', id);",
+              "  pm.environment.set('followUpId', id);",
+              "}"
+            ] } }
+          ]
+        },
+        { "name": "Preview Follow-up (Groq)", "request": { "method": "POST", "url": "{{baseUrl}}/followups/{{followUpId}}/preview" } },
+        {
+          "name": "Send Approved Follow-up",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/followups/{{followUpId}}/send",
+            "body": { "mode": "raw", "raw": "{ \"approved\": true }" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        { "name": "Dashboard Analytics", "request": { "method": "GET", "url": "{{baseUrl}}/analytics/dashboard" } }
+      ]
+    },
+    {
+      "name": "Settings",
+      "item": [
+        { "name": "Get Settings", "request": { "method": "GET", "url": "{{baseUrl}}/settings" } },
+        {
+          "name": "Update Settings",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/settings",
+            "body": { "mode": "raw", "raw": "{\n  \"dailySendLimit\": 50,\n  \"followupIntervalDays\": 7,\n  \"requireEmailApproval\": true,\n  \"emailTemplate\": \"Hi {{recruiterName}}, I wanted to introduce {{candidateName}}.\"\n}" }
+          }
+        }
+      ]
+    }
+  ]
+}
